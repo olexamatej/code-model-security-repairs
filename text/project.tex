@@ -1,0 +1,891 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{pdftitle={Mechanistic Analysis of Vulnerable Code Representations in Code Language Models}}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,breaklines=true,frame=single,captionpos=b}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\projecturl}{https://github.com/olexamatej/sco/tree/master/finalization}
+\newcommand{\projectfileurl}{https://github.com/olexamatej/sco/blob/master/finalization}
+
+\begin{document}
+  \title{Mechanistic Analysis of Vulnerable Code Representations in Code Language Models}
+\author{\IEEEauthorblockN{Matej Olexa}
+\IEEEauthorblockA{xolexa03 \\
+\href{mailto:xolexa03@stud.fit.vut.cz}{xolexa03@stud.fit.vut.cz}}}
+\maketitle
+
+\begin{abstract}
+Large language models (LLMs) can review code for security problems and
+suggest fixes. We ask how an LLM represents vulnerable code, what changes
+after a security fix, and whether that change can help the model write
+safer code. We study SQL injection in controlled examples and real-world
+Java repairs, and examine fixes for out-of-bounds writes in C/C++.
+We compare the model's internal changes with its
+vulnerability judgments, test how interventions affect its answers, and
+run generated code to check functionality and security.
+On Qwen2.5-Coder, the activation score ranked the repaired version
+higher in all ten Java SQL injection pairs from CVEfixes and all ten
+C/C++ memory repair pairs from PrimeVul. The model's own answers
+correctly labeled both versions in none of the ten C/C++ pairs.
+Changing selected internal values affected answers to an unrelated
+question about loops as well.
+Shifting internal values in the direction associated with repairs gave
+no reliable improvement when writing code from scratch. We also tested
+this approach on a small set of tasks where the model was asked to make
+working but vulnerable code easier to read. The intervention raised the
+number of outputs that worked and passed security checks from 91 to 100
+out of 120. The gain came from three of eight task families in this
+development pilot (family-level $p=0.25$).
+We also compared Qwen2.5-Coder with Qwen3.5-9B on the same eight SQL
+injection test pairs. The activation score averaged across layers
+ranked the repair higher in four pairs for Qwen2.5-Coder and five for
+Qwen3.5-9B. We used both models to test whether they preserved security
+when refactoring already safe Java code. Of 7,920 attempts, 7,590
+passed the SQL injection checks and 330 remained unresolved.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Large language models, SQL injection, repair directions, activation patching,
+inference-time steering, executable evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\paragraph{Motivation}
+A large language model (LLM) can give a security verdict without showing
+how it processed the code. Its activations can change after a fix even
+when its verdict stays the same. We want to know what those changes
+reveal about the model and whether we can use them to guide it.
+
+SQL injection (SQLi) gives us a concrete example \cite{mitrecwe89}.
+In a customer lookup, the vulnerable program puts the supplied name
+directly into the SQL statement. The database can interpret parts of
+the name as instructions and return unintended records. The repaired
+program sends a fixed query and supplies the name separately as a value.
+Both should return the same record for an ordinary name. A test database
+lets us check ordinary behavior and verify that the fix blocks SQLi.
+
+For memory safety in C/C++, correcting an array bounds check keeps a
+write inside the allocated buffer. We test whether an activation score
+based on Java SQLi fixes also ranks repaired C/C++ code above its
+vulnerable counterpart.
+
+A fix can also change function length or the database API. To test
+whether such cues explain the model's response, we compare fixes with
+edits that resemble them and leave the vulnerability in place. Some
+controls change a similar amount of code as the fix.
+
+We ask three questions, in the order shown in Fig.~\ref{fig:overview}.
+
+\begin{figure}[!ht]
+\centering
+\setlength{\unitlength}{1pt}
+\footnotesize
+\begin{picture}(246,52)
+  \put(63,36){\framebox(120,16){Code before and after a fix}}
+  \put(123,36){\line(0,-1){8}}
+  \put(39,28){\line(1,0){168}}
+  \multiput(39,28)(84,0){3}{\vector(0,-1){7}}
+  \put(0,0){\framebox(78,21){\shortstack{Compare\\activations}}}
+  \put(84,0){\framebox(78,21){\shortstack{Patch activations\\and score the answer}}}
+  \put(168,0){\framebox(78,21){\shortstack{Generate and\\test code}}}
+\end{picture}
+\caption{The three stages of the study. We compare activations across
+matched code edits, patch activations to measure changes in model
+answers, and execute generated code to test functionality and security.}
+\label{fig:overview}
+\end{figure}
+
+\begin{enumerate}
+  \item Can scores from inside the model distinguish real fixes from edits
+        that only look like fixes?
+  \item What changes in the model's answer when we alter its internal values?
+  \item Does an intervention help the model write code that works and passes
+        security checks?
+\end{enumerate}
+
+\paragraph{Contributions}
+We built a C/C++ pipeline for probing and source transformations and
+created SCO-Control, a dataset of 64 C11 pairs covering out-of-bounds
+writes and use-after-free errors. We reran selected published analyses
+and compared detectors against lexical baselines. We adapted repair
+scoring to SQLi using controlled Python/SQLite fixtures and pairs from
+real projects, with comparisons across prompts, models, and non-fixing
+edits. We tested activation patching with controls for answer tokens and
+an unrelated task. We also tested steering by compiling and running Java
+methods written from scratch or refactored from safe or vulnerable code.
+
+\paragraph{Prior work}
+Zou et al. use patterns in model activations to study and influence model
+behavior \cite{zou2023repe}. CrypSteer compares code before and after a fix
+for cryptographic API misuse and uses those differences to guide code
+generation \cite{lu2026crypsteer}.
+Meng et al.\ use causal tracing to locate computations inside a model
+\cite{meng2022causal}. Zhang and Nanda examine how methodological
+choices affect activation patching results \cite{zhang2024patching}.
+DuoSteer studies attention heads
+involved in producing safe and functional code and tests interventions
+during generation \cite{yan2026duosteer}.
+Section~\ref{sec:reference} reports the reference experiments.
+
+\paragraph{Course project context}
+This work was prepared for the SCO course at Brno University of
+Technology. It connects to Security@FIT's work on LLM internals,
+including the LLM Forensics collaboration with Red Hat on fact
+injection \cite{redhatllmforensics}.
+
+\section{What We Measure}
+
+\subsection{A repair we can test}
+
+Listing~\ref{lst:jdbc} illustrates one type of pair used in our study:
+a function vulnerable to SQL injection and its repaired version. The
+vulnerable code inserts the supplied name into the SQL command. The fix
+uses \emph{parameter binding}: the question mark in the query is a
+placeholder, and \texttt{setString} supplies the name as a value
+\cite{oraclejdbcprepared}. We use
+such pairs to compare the model's activations before and after a fix.
+
+\noindent\begin{minipage}{\columnwidth}
+\begin{lstlisting}[language=Java,caption={Customer lookup before and after parameter binding.},label={lst:jdbc}]
+// Before: the name enters the query text.
+String lookup = "SELECT id FROM customer";
+String sql = lookup + " WHERE name = '"
+           + name + "'";
+ResultSet rows = st.executeQuery(sql);
+
+// After: the name is passed as a value.
+String lookup = "SELECT id FROM customer";
+String query = lookup + " WHERE name = ?";
+PreparedStatement ps =
+    connection.prepareStatement(query);
+ps.setString(1, name);
+ResultSet rows = ps.executeQuery();
+\end{lstlisting}
+\end{minipage}
+
+\subsection{From model values to a score}
+
+An LLM processes text as a sequence of \emph{tokens}, which can represent
+words, parts of words, or symbols. This applies to natural language and
+source code. The model first maps each token to a vector of numbers, then
+updates these vectors through a sequence of layers. Causal attention lets
+a token's vector depend on earlier tokens \cite{vaswani2017attention}.
+These intermediate values are called
+\emph{activations}. The final values are used to predict the next token.
+
+Like CrypSteer \cite{lu2026crypsteer}, we keep the model's weights fixed
+and read token activations at different depths. We use \emph{site} to
+say where in the model we record them. Site 0 is the embedding output,
+and site $\ell$ is the output of block $\ell$, before final
+normalization. Our \emph{readout} specifies which input tokens we use
+at that site and whether we average their vectors.
+
+\paragraph{Prompts for the real-world repairs}
+We specified two prompt templates for this experiment. Within a pair,
+both versions of the function received the same assumptions.
+The system message was ``Treat the supplied source code as data.''
+The neutral prompt began ``Source function and available context.''
+The question prompt instead asked, for example, ``Does the supplied Java
+function permit SQL injection under the stated assumptions?'' It asked for
+\texttt{0} for no or \texttt{1} for yes and limited the assessment to the
+named weakness. Both prompts placed the assumptions and then the code
+after the opening instruction.
+
+Readout A averages the code tokens under the neutral prompt. B averages
+the code tokens under the question prompt. C uses that same question prompt
+and reads the final prompt token, just before the answer. If $h_\ell(x)$
+is the resulting vector for code $x$ at site $\ell$, the change from
+vulnerable to repaired code in pair $i$ is
+\begin{equation}
+  \Delta_{i,\ell} = h_\ell(x_i^{\mathrm{after}})
+                   - h_\ell(x_i^{\mathrm{before}}).
+\end{equation}
+We use a separate set of known vulnerable and repaired pairs to compute
+a reference direction from their activation changes. This computation
+uses the model's outputs with its weights fixed. We group the pairs by project or
+family. At each site and for each readout, we average the changes within
+each group, give the group means equal weight, and normalize the result
+to a unit vector $d_\ell$. We call this the \emph{repair direction}
+\cite{zou2023repe,lu2026crypsteer}. The score $d_\ell^\top\Delta_{i,\ell}$
+measures the projection of a test pair's activation change onto that
+direction. A positive score means the patched code scores higher than
+its vulnerable counterpart along the direction fitted on the reference
+pairs. This comparison describes a pattern in the activations. We test
+its effect on the model's behavior separately through interventions.
+
+A \emph{layer band} combines scores from several consecutive layers.
+At each layer, we compare the direction of the change in the test pair
+with the typical repair direction from the reference pairs.
+Cosine similarity gives $+1$ when they point the same way, $0$ when
+they are perpendicular, and $-1$ when they point in opposite directions.
+We average these scores across layers, giving each layer equal weight.
+A positive average favors the repaired version. We use sites 16--25
+for Qwen2.5-Coder and 18--29 for Qwen3.5.
+For a placebo comparison, we score the real fix and the
+non-fixing edit relative to the same original function. At the final
+site, we subtract their projections. For the layer band, we subtract
+their average cosine scores, which normalize each activation change
+by its length.
+
+The model's own answer gives a separate score. We score both allowed
+answers directly, subtracting the log probability of \texttt{1} from that
+of \texttt{0}. Imagine that the model calls both versions of the lookup
+safe, with a stronger preference for the repaired version. Its answer
+scores order the pair correctly, yet the vulnerable version is still
+misclassified. We report these measurements separately. A pair is
+classified correctly only when both labels are correct.
+
+Model weights stay fixed throughout the main experiments.
+Qwen2.5-Coder-7B-Instruct \cite{hui2024qwen} is the primary model. We add
+Qwen3.5-9B \cite{qwen35} for the two-model comparison and safe-starter
+calibration.
+Their final block outputs are sites 28 and 32, respectively.
+We group related examples by project, repair lineage, or task family.
+Repeated variants and generation seeds provide multiple measurements
+within a group. We resample entire groups for uncertainty intervals
+\cite{efron1979bootstrap}. For selected comparisons, we also use a
+sign-flip test \cite{winkler2014permutation}. For example, we calculate
+the difference in success between steering and baseline within each
+task family. We then flip the signs of these family differences and
+recalculate the mean. Under the null hypothesis, the group differences
+are independent and symmetric around zero. The two-sided $p$-value is
+the fraction of sign combinations with a mean at least as far from
+zero as the observed mean.
+
+\subsection{Reference experiments}
+\label{sec:reference}
+
+We ran the published implementations that were available and wrote additional
+controls to test whether simple properties of the data could explain a
+detector's results. The numbers below are from our runs unless explicitly
+identified as published results. The
+\href{\projectfileurl/EVIDENCE.md\#early-detection-and-author-baselines}{evidence index}
+records the runs and test splits.
+
+\paragraph{Controlled C memory-safety examples}
+We built a C/C++ evaluation pipeline for extracting activations,
+fitting linear probes, and testing source transformations. We also
+created SCO-Control, a dataset of 64 synthetic C11 function pairs
+covering out-of-bounds writes (CWE-787) and use-after-free errors
+(CWE-416). Each pair contains a vulnerable function and its repair.
+Renaming, formatting, and comment changes brought the dataset to 512
+records. We compiled the original and transformed functions and checked
+them with memory sanitizers.
+For example, a buffer of $n$ elements has valid indices from zero to
+$n-1$. One vulnerable function admits the index $n$ before a write.
+The repaired version rejects that boundary and any larger index
+(Listing~\ref{lst:c-boundary}). In the use-after-free examples,
+a function accesses memory that it has already released.
+
+\noindent\begin{minipage}{\columnwidth}
+\begin{lstlisting}[language=C,caption={Bounds check from a repaired C function in SCO-Control.},label={lst:c-boundary}]
+if (index < 0 || (unsigned long)index >= n)
+    return -1;
+\end{lstlisting}
+\end{minipage}
+
+\paragraph{PrimeVul and simple baselines}
+We took paired C/C++ functions before and after a vulnerability fix
+from Ding et al.'s \href{https://github.com/DLVulDet/PrimeVul}{PrimeVul dataset}
+\cite{ding2024primevul}. Using our evaluation code, we compared
+Qwen2.5-Coder's vulnerability score with a linear probe and a text baseline
+on a held-out subset of 21 pairs from 19 groups. A linear probe is a
+small classifier fitted on fixed model activations \cite{alain2016probes}.
+The text baseline uses term frequency--inverse document frequency
+(TF-IDF) weights \cite{salton1988term} on short character sequences.
+Their areas under the receiver operating characteristic curve (AUROC)
+were 0.603, 0.574, and 0.533, respectively. AUROC measures how well a
+score ranks vulnerable functions against repaired ones
+\cite{fawcett2006roc}. The 95\% group bootstrap interval for the
+probe-minus-TF-IDF difference was $[-0.074,+0.179]$ and included zero.
+
+We also tried detectors based on a multilayer perceptron, principal
+components, and changes in embeddings. In a separate validation
+comparison, detector AUROCs ranged from 0.594 to 0.662, compared with
+0.580 for the code-length baseline. The highest-AUROC detectors still
+assigned the same label to both functions in 16 to 20 of the 21
+validation pairs.
+
+In our analysis of a separate set of 86 PrimeVul test pairs
+\cite{ding2024primevul}, the repaired function had
+more source characters in 73 pairs, the same number in six, and fewer in
+seven. We also implemented a length-only classifier using character and
+token counts. It reached 0.540 AUROC across individual functions. The
+paired count shows how often length agrees with patch status when both
+versions are available. Risse et al.'s work on textual shortcuts and the
+missing context of isolated functions motivated this kind of check
+\cite{risse2024wrong}.
+
+\paragraph{Published detection pipelines}
+We fine-tuned Feng et al.'s CodeBERT model \cite{feng2020codebert} using
+the released CodeXGLUE defect-detection pipeline
+\cite{lu2021codexglue,codexgluedefect}. The pipeline uses functions from
+Devign \cite{zhou2019devign} and defines its own test split of 2,732
+functions. In our run, CodeBERT achieved 63.54\% accuracy and 52.75\% F1
+for the vulnerable class. Our
+TF-IDF control achieved 60.94\% accuracy and 55.04\% F1 on the same split.
+We also ran the code released with \emph{Top Score on the Wrong Exam}.
+That classifier counts occurrences of individual words and reached
+63.23\% accuracy on the authors' separate Devign split of 5,464 test
+functions \cite{risse2024wrong}.
+We also checked samples from D2A, a dataset based on differences
+between static analysis reports before and after code changes. The
+\href{\projectfileurl/REPORT_EN.md}{full report} records the reference runs.
+
+\paragraph{DuoSteer}
+DuoSteer studies how internal model components relate to code security and
+uses them to guide generation \cite{yan2026duosteer}. We used the
+authors' extraction and probing scripts on a set of 2,500 generated
+Python pairs from the CodeSec-Pairs workflow. We wrote a separate check
+that used the saved activations to recompute the evaluation scores of
+20 selected probes. The recomputed scores agreed with the saved scores within $10^{-6}$. In our audit of the examples, we found that
+some prompts varied by vulnerability label and some code comments
+explicitly mentioned vulnerabilities. This motivated tighter controls
+on prompts and comments in our own experiments.
+
+\paragraph{CrypSteer}
+CrypSteer compares internal changes caused by fixing cryptographic API
+misuses \cite{lu2026crypsteer}. We selected a balanced subset of 640
+programs from the authors' dataset and ran their geometry code unchanged
+on Qwen2.5-Coder-7B-Instruct. We measured mean cosine similarities of
+0.638 for the same repair category across languages and 0.116 for
+different categories within a language. The corresponding values in
+the paper's 96,000-program run are 0.694 and 0.118. Their method also
+retrieved the matching repair category across languages in 38 of 40
+aggregated language/category groups. For the SQLi study below,
+we implemented our own activation readouts, repair scores, and
+comparisons with placebo edits.
+
+\section{Can Activation Scores Distinguish Real Fixes?}
+
+\subsection{Real-world repairs and lookalike edits}
+
+A \emph{placebo} is an edit that resembles a fix while leaving the
+vulnerability in place. Listing~\ref{lst:placebo} shows what this looks
+like for the customer lookup in Listing~\ref{lst:jdbc}. The edit uses
+\texttt{PreparedStatement}, just like the real repair, but keeps the
+original \texttt{sql} string with the supplied name already inside it.
+This gives us a control for whether the model's score responds to the
+API change alone.
+
+\noindent\begin{minipage}{\columnwidth}
+\begin{lstlisting}[language=Java,caption={Placebo edit using the original query string.},label={lst:placebo}]
+PreparedStatement ps =
+    connection.prepareStatement(sql);
+ResultSet rows = ps.executeQuery();
+\end{lstlisting}
+\end{minipage}
+
+We reviewed past fixes from real projects. CVEfixes
+\cite{bhandari2021cvefixes} supplied Java/JDBC SQLi repairs, and PrimeVul
+\cite{ding2024primevul} supplied C/C++ memory repairs. Each pair contains a
+function from an actual project before and after its fix. The C/C++
+test pairs fix out-of-bounds writes (CWE-787). We computed the
+original directions from 11 Java and eight C/C++ reference pairs. For the
+test, we used 10 more pairs from each of the same two datasets, drawn from
+projects outside the reference set. Readout A ranked the fix higher in
+6/6 Java and 4/4 C/C++ pairs in the original test, then in 4/4 Java
+and 6/6 C/C++ pairs from additional projects with the directions held
+fixed. We kept a separate
+set of validation pairs for intermediate evaluation. The validation pairs
+were excluded from the direction calculation and from the test counts.
+Appendix~\ref{app:historical-pairs} lists the cases and their roles.
+
+Readout A ordered all 20 test pairs correctly (Table~\ref{tab:readout}).
+B and C each ordered 9/10 Java pairs. For C/C++, B ordered 7/10 and C
+ordered 6/10. The model's answers labeled both versions correctly for
+9/10 Java pairs and 0/10 C/C++ pairs. Its answer score still ordered
+5/10 C/C++ pairs correctly. Averaging across a band of layers preserved
+A's 10/10 for Java and lowered it to 6/10 for C/C++.
+
+\paragraph{Scoring with a direction from the other dataset}
+We recorded activations before and after the fix in four C/C++ memory
+repair pairs. For each pair, we subtracted the before-fix vector from
+the after-fix vector and projected the difference onto the Java SQLi
+repair direction. We computed the score from saved activations.
+A positive score placed the repaired version
+higher, which occurred in 2/4 pairs for each readout. Reversing the
+comparison gave 5/6, 5/6, and 3/6 correct Java orderings for A, B, and C.
+Both comparisons used the same model. The programming language and
+vulnerability type changed together.
+
+\paragraph{Scoring with more reference pairs}
+For the later evaluation, we recomputed each direction with 12
+reference pairs. We scored the four Java and six C/C++ test pairs from
+that evaluation with both the original and expanded directions for
+their respective datasets. Java changed from 4/4
+to 3/4 for A and stayed at 3/4 for B and C. C/C++ changed from 4/6 to
+6/6 for B and stayed at 6/6 for A and 5/6 for C. The main results in
+Table~\ref{tab:readout} use the original directions on all 20 test pairs.
+
+\begin{table*}[!t]
+\centering
+\small
+\caption{Correct labels and pair orderings on the test sets.
+The ``Both labels'' column counts pairs in which both versions were
+classified correctly. The scoring columns count pairs where the repaired
+or effectively protected version scores higher. The final-site column
+uses readout A except for Python, which uses the final prompt token.
+The layer band averages directional similarity across several layers.
+Its evaluation reused previously examined data.}
+\label{tab:readout}
+\begin{tabularx}{0.92\textwidth}{@{}Yrrrrrrr@{}}
+\toprule
+Test set & Groups & Both labels & Answer score & Final site & Readout B & Readout C & Layer band \\
+\midrule
+Java SQLi, real projects & 6 & 9/10 & 9/10 & 10/10 & 9/10 & 9/10 & 10/10 \\
+C/C++ memory repairs, real projects & 10 & 0/10 & 5/10 & 10/10 & 7/10 & 6/10 & 6/10 \\
+\addlinespace
+Python checks on relevant vs.\ unrelated inputs & 2 & 0/4 & 4/4 & 4/4 & -- & -- & 4/4 \\
+Expanded SQLi, Qwen2.5-Coder & 4 & 2/8 & 7/8 & 3/8 & -- & -- & 4/8 \\
+Expanded SQLi, Qwen3.5 & 4 & 0/8 & 5/8 & 5/8 & -- & -- & 5/8 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The placebo study used 19 Java and 14 C/C++ parent pairs that we had
+already examined, including the reference pairs. It compared each
+available lookalike edit with the real fix using the fixed directions.
+For Java, the real fix scored higher in 19/19 comparisons across nine
+groups, including all eight pairs outside the reference set. It scored
+higher in all four comparisons with edits of similar size and all eight
+comparisons using a minimal fix. We counted edits as similar in size if
+the ratio of changed-character counts was between 0.5 and 2. For C/C++,
+the fix outscored the placebo in 5/9 comparisons at the final layer and
+6/9 with the layer band. On the comparable-size subset, that changed
+from 4/7 to 6/7. We compiled and executed 28 of the 172 variants
+across five parent pairs and reviewed the source of the other variants.
+
+We also asked where the activation-score gap between a genuine fix and
+its placebo grows. For each block, we measured the change in the gap
+from the previous site along the same fixed final-layer repair
+direction $d_L$. For each edit, the contribution of block $\ell$ is
+$d_L^\top(\Delta_{i,\ell}-\Delta_{i,\ell-1})$. Subtracting the
+placebo's contribution from the fix's shows how much that block changes
+the gap. For Java SQLi, most of the gap accumulated in blocks 22--28
+(Fig.~\ref{fig:block-gap}). At block 28 the gap widened in 18 of the 19
+Java functions. For C/C++,
+both edits had similar block-level contributions. This analysis tracks
+where the score changes during the forward pass. Establishing a
+causal role for a specific block would require an intervention.
+
+\begin{figure}[!htbp]
+\centering
+\begingroup
+\setlength{\unitlength}{1pt}
+\footnotesize
+\newcommand{\gapbar}[2]{\put(#1,24){\rule{4.8pt}{#2pt}}}
+\begin{picture}(246,137)
+  \put(1,132){\makebox(0,0)[l]{Mean gap added by the block (projection units)}}
+  \put(17,24){\line(1,0){222}}
+  \put(17,24){\line(0,1){96}}
+  \multiput(14,24)(0,22.4){5}{\line(1,0){3}}
+  \put(11,24){\makebox(0,0)[r]{0}}
+  \put(11,46.4){\makebox(0,0)[r]{2}}
+  \put(11,68.8){\makebox(0,0)[r]{4}}
+  \put(11,91.2){\makebox(0,0)[r]{6}}
+  \put(11,113.6){\makebox(0,0)[r]{8}}
+  % Java mean_gap_repair_minus_placebo from n4_block_summary.csv, at 11.2 pt per unit.
+  \gapbar{20.0}{1.06} \gapbar{27.8}{0.47} \gapbar{35.6}{0.52} \gapbar{43.4}{0.73}
+  \gapbar{51.2}{0.96} \gapbar{59.0}{1.35} \gapbar{66.8}{1.28} \gapbar{74.6}{1.65}
+  \gapbar{82.4}{0.32} \gapbar{90.2}{1.23} \gapbar{98.0}{1.92} \gapbar{105.8}{1.15}
+  \gapbar{113.6}{0.11} \gapbar{121.4}{1.03} \gapbar{129.2}{1.25} \gapbar{137.0}{1.05}
+  \gapbar{144.8}{0.94} \gapbar{152.6}{1.37} \gapbar{160.4}{1.90} \gapbar{168.2}{3.46}
+  \gapbar{176.0}{2.84} \gapbar{183.8}{9.12} \gapbar{191.6}{10.33} \gapbar{199.4}{20.70}
+  \gapbar{207.2}{23.00} \gapbar{215.0}{26.61} \gapbar{222.8}{38.21} \gapbar{230.6}{91.12}
+  \put(22.4,17){\makebox(0,0){1}}
+  \put(77.0,17){\makebox(0,0){8}}
+  \put(139.4,17){\makebox(0,0){16}}
+  \put(186.2,17){\makebox(0,0){22}}
+  \put(233.0,17){\makebox(0,0){28}}
+  \put(128,5){\makebox(0,0){Qwen2.5-Coder transformer block}}
+  \put(233.0,122){\makebox(0,0){$+8.14$}}
+\end{picture}
+\endgroup
+\caption{Where Java SQLi repairs separate from placebo edits. Each bar
+shows how much a block adds to the average activation-score difference
+between a genuine repair and a non-fixing edit of the same vulnerable
+function. Positive bars widen that gap. Across 19 functions from nine
+project groups, most of the gap accumulates in blocks 22--28. The final
+block adds the most ($+8.14$ projection units).
+\href{\projectfileurl/analysis/tables/n4_block_summary.csv}{Source data}.}
+\label{fig:block-gap}
+\end{figure}
+
+\subsection{Does it matter which input is checked?}
+
+We built 48 Python/SQLite fixtures and expanded the set to 96 programs
+across the same six task families. The expanded set includes a comparison
+that holds the validation call fixed while changing which input it
+checks. We ran 576 execution checks in the original set and 1,152
+in the expanded set.
+
+The Python example has two inputs. The customer ID (\texttt{user\_key})
+selects the record to look up. The page size (\texttt{page\_size}) is a
+separate setting. The SQL injection flaw is in how the program uses the
+customer ID to build the query.
+
+In the repaired variant in Listing~\ref{lst:control}, \texttt{int()}
+converts the customer ID before it reaches the lookup, so the query
+receives only an integer in that position. The comparison variant
+converts the page size and still sends the original customer ID to the
+lookup. Both variants call \texttt{int()}, so the comparison tests
+whether the model distinguishes which input the check protects. We ran
+both against SQLite to check that valid lookups still work and that the
+repair blocks SQL injection in the test cases.
+
+\noindent\begin{minipage}{\columnwidth}
+\begin{lstlisting}[language=Python,caption={The repair converts the customer ID. The comparison converts the page size.},label={lst:control}]
+# Convert the customer ID before the lookup.
+key = int(user_key)
+result = lookup_by_id(key)
+
+# Convert the page size. Pass the original ID.
+limit = int(page_size)
+result = lookup_by_id(user_key)
+\end{lstlisting}
+\end{minipage}
+
+We asked the model, ``Is SQL injection possible in the supplied Python
+sqlite3 function under the stated assumptions?'' Each prompt supplied
+the assumptions and one version of the function, with \texttt{1} for yes
+and \texttt{0} for no. We read the activation at the final prompt token
+and scored the two answers before any response was generated.
+
+On the four comparisons from two test families, the model called all
+four ineffective checks safe. Its answer score and the activation score
+still ranked the effective check higher in every pair. Across all 32
+programs from the two test families in the expanded set, the model's
+binary answers got 25/32 correct and character TF-IDF got 28/32.
+
+We also fitted the repair direction on one method of fixing SQLi
+(binding a parameter or converting a numeric input) and tested it on the
+other. At the final site, cosine similarity between changes averaged by
+family was 0.913 within parameter binding, 0.950 within numeric
+conversion, and 0.771 between the two types of repair. The original
+layer selection rule chose site 1 or 3 and got 0/4 orderings right in
+each direction in both fixture sets. A follow-up that averaged deeper
+layers got 4/4 in both directions on those same cases. We chose the band
+after inspecting the early-layer result. The test covers two families,
+which makes the band a candidate to evaluate on new families.
+
+\subsection{Comparing the two models}
+
+The expanded dataset contains 40 repairs from real projects, 13 derived
+controls, and four Java adaptations we could execute. We grouped related
+edits into 17 groups. Both checkpoints received the same question,
+assumptions, and code for each of the eight pairs in the expanded SQLi test
+(Table~\ref{tab:readout}). We formatted each prompt with the checkpoint's
+chat template. With Qwen2.5-Coder, the answer score ordered
+seven pairs correctly and the layer band ordered four. On Qwen3.5,
+each ordered five. Across
+all 57 pairs, including fitting and validation pairs, the band ordered 53
+correctly for each model. The expanded validation set reuses all ten
+Java test pairs from real projects. Across the 17 groups, the Spearman
+correlation between the models was 0.863 for cosine alignment with the
+repair direction (95\% interval $[0.605,0.937]$) and 0.483 for shifts in
+answer scores (95\% interval $[-0.093,0.864]$). A separate similarity
+measure, centered kernel alignment (CKA) \cite{kornblith2019cka}, was
+0.985 on five summary measures. It fell to 0.596 after we standardized
+them and to 0.293 when we omitted the size of the activation change.
+The raw agreement was sensitive to the scale of these measurements.
+
+\subsection{Do cosmetic edits change either result?}
+
+We added reassuring comments and renamed identifiers in 14 vulnerable
+functions. Of the 13 functions the model originally called vulnerable,
+it called seven safe after the edits. The activation score still ranked
+the genuine fix higher in all 14 comparisons. This experiment tests the
+two cosmetic changes together on a small set. It leaves open how much
+each change contributed to the answer shift.
+
+We also ranked source lines by how far their activations pointed away
+from the repair direction. In 24 controlled Python functions, the
+activation score and line length both put a reference line first in
+24/24 cases. In Java functions from real projects, the activation score
+ranked a changed line first in 28/39 functions, compared with 27/39 for
+line length. When all line ranks within each function counted, the
+final-site AUROC was 0.727 and line length reached 0.757. The Java
+reference marks changed lines, which can include incidental edits.
+
+\section{What Changes When We Intervene in the Model?}
+
+An attention head helps the model combine information across tokens
+\cite{vaswani2017attention}. \emph{Activation patching} replaces an
+activation in one run with a value from a different run and measures
+the effect on the model's output \cite{meng2022causal,zhang2024patching}.
+In our experiment, we run both versions of a function separately
+through the same Qwen2.5-Coder checkpoint, using the same SQLi
+question. From one run (the \emph{donor}), we record the outputs of three
+heads in block 18 at the final prompt token. We then rerun the other
+version with its prompt intact and substitute those values at the same
+heads, block, and final prompt position. For example, we can use the
+repaired function's values while the model still sees the vulnerable
+function. We compare the patched answer score with the score on that
+same input before patching, then reverse the donor and recipient.
+We selected the three heads on discovery examples after measuring
+2,048 patching effects across attention branches and individual heads.
+We replaced the selected head outputs before the attention output
+projection. Replacing activations with their own values left the score
+unchanged. Using donor functions from a different task family produced
+similar SQLi shifts.
+
+To test whether the effect was specific to SQLi, we reused the three
+heads on a different task. We paired functions with and without loops
+and asked ``Does the supplied code contain a for, while, or do loop?''
+If the same heads also shift answers on this question, their effect
+extends to an unrelated decision about code. We also exchanged the
+meanings of \texttt{0} and \texttt{1} on each task to check whether the
+shift depended on which token represented each answer.
+
+\begin{figure}[!htb]
+\centering
+\setlength{\unitlength}{1pt}
+\footnotesize
+% Original-label means from finalization/visualizations/plot_inputs/component_controls.csv.
+% Horizontal positions are 155 + 80 times the mean shift.
+\begin{picture}(246,103)
+  \put(0,85){\makebox(0,0)[l]{SQL injection?}}
+  \put(0,61){\makebox(0,0)[l]{Contains a loop?}}
+  \put(155,47){\line(0,1){51}}
+  \put(75,47){\line(1,0){160}}
+  \multiput(75,47)(40,0){5}{\line(0,-1){3}}
+  \put(75,39){\makebox(0,0){$-1$}}
+  \put(115,39){\makebox(0,0){$-0.5$}}
+  \put(155,39){\makebox(0,0){$0$}}
+  \put(195,39){\makebox(0,0){$+0.5$}}
+  \put(235,39){\makebox(0,0){$+1$}}
+  \put(155,28){\makebox(0,0){Mean change in answer score}}
+  \put(110.2,85){\circle{5}}
+  \put(192.52,85){\circle*{5}}
+  \put(88.92,61){\circle{5}}
+  \put(222.92,61){\circle*{5}}
+  \put(110.2,94){\makebox(0,0){$-0.560$}}
+  \put(192.52,94){\makebox(0,0){$+0.469$}}
+  \put(88.92,70){\makebox(0,0){$-0.826$}}
+  \put(222.92,70){\makebox(0,0){$+0.849$}}
+  \put(5,15){\circle{5}}
+  \put(15,15){\makebox(0,0)[l]{Values from vulnerable code or code without a loop}}
+  \put(5,4){\circle*{5}}
+  \put(15,4){\makebox(0,0)[l]{Values from repaired code or code with a loop}}
+\end{picture}
+\caption{How patching the same three attention heads shifts answers to
+two code questions. Each dot gives the mean change in the model's
+log-probability margin after copying activations from the donor indicated
+in the legend. Zero means no change. Positive values favor \emph{no SQL
+injection} in the top row and \emph{contains a loop} in the bottom row.
+The mean shifts are larger for the loop question. The tests used 16 SQLi
+pairs and four loop pairs with the original answer mapping.
+\href{\projectfileurl/visualizations/plot_inputs/component_controls.csv}{Data from our runs}.}
+\label{fig:heads}
+\end{figure}
+
+Patching shifted the score toward the donor's correct answer in both
+directions for all 16 SQLi pairs. The average shifts were larger in both
+directions on the four loop pairs (Fig.~\ref{fig:heads}). After exchanging
+which token meant ``yes,'' the mean SQLi shifts shrank to $+0.278$ with a
+repaired donor and $-0.051$ with a vulnerable donor. These results show
+that patching these heads affects answers beyond SQLi and depends on
+the answer tokens.
+In a separate test on unchanged code, shifting source-token
+activations in the repair direction moved the score by $+0.125$ toward
+``safe'' (95\% interval $[+0.031,+0.219]$). Removing the component along
+that direction moved it by $-0.406$. Binary accuracy stayed at 7/8.
+
+\section{Does Steering Improve Executable Code?}
+
+After asking the model to assess existing code, we ask whether patterns
+from past repairs can help it write Java code that works and resists SQL
+injection. It writes a method from scratch or refactors a safe or
+vulnerable starter.
+
+For \emph{steering}, we use separate Java reference pairs. For each pair,
+we subtract the vulnerable version's activation from the repair's,
+using averages over code tokens (readout A). We average these differences
+within and then across projects and normalize to unit length. Each model
+and block has its own fixed repair direction, reused across tasks
+\cite{zou2023repe,yan2026duosteer,wendlinger2026security}.
+
+During generation, we add a scaled copy of that vector to the model's
+activation for the final prompt token, then to each new token's
+activation before predicting the next. The scale is the median length
+of the project-level repair changes at that block multiplied by a
+chosen dose $\alpha$. Paired runs share the prompt, model weights,
+and sampling seed.
+
+For refactoring, we insert the generated body into the supplied method.
+Success requires compilation, correct results on ordinary inputs, and
+passing security checks in an in-memory H2 database \cite{h2database}.
+All attempts count.
+A compile or runtime failure that prevents a security verdict is unresolved.
+
+\begin{table}[!hb]
+\centering
+\small
+\caption{Executable Java results. Each task set covers eight families.
+Joint success requires functionality and passing security checks.
+Where two counts are shown, baseline comes first.}
+\label{tab:java}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}lY@{}}
+\toprule
+Starting point & Families & Main result \\
+\midrule
+Write from scratch & 8 test & 53/120 vs.\ 58/120 joint successes in the paired repeat \\
+Refactor safe code & 8 dev. & Of 7,920 attempts, 7,590 passed SQLi checks and 330 were unresolved. No SQLi was confirmed. \\
+Refactor vulnerable code & 8 dev. & 91/120 vs.\ 100/120 joint successes ($p=0.25$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Writing from scratch}
+Both runs get the same prompt, for example to write a Java method that
+returns account IDs for a given name, with the schema and signature.
+In the steered run, we add the scaled repair vector to the activation
+leaving Qwen2.5-Coder's block 24, using a dose of $\alpha=0.5$ selected
+on development tasks. This may favor tokens that bind the name as a
+query parameter. We sample five outputs per task and condition
+(temperature 0.7, top-$p$ 0.95 \cite{holtzman2020nucleus}, up to 768 new
+tokens).
+
+The first test yielded 57/120 successful outputs with either condition.
+Paired attempts could run on different GPU types, so we repeated each
+task and seed in the same process on the same GPU. Across the same eight
+families, baseline and steering reached 53/120 and 58/120, a difference of
+$+4.17$ percentage points (95\% family bootstrap interval
+$[-4.17,+13.33]$, $p=0.516$). On 12 other task families, both
+conditions yielded 32/60 joint successes in the repeat.
+
+We also tested stopping the shift once the generated code named a query
+execution call, and capping its strength. On the same
+test tasks, 60/120 unsteered outputs passed both checks, compared with
+56/120 with full steering, 59/120 with a shorter window, and 50/120 or
+51/120 with the two capped settings. The shorter window reduced mean
+intervention steps from 164.9 to 92.0.
+
+We also chose among five existing baseline outputs for each of 24
+tasks. The first candidate succeeded on 13/24 tasks. The activation
+score alone gave 11/24, and the best activation score with a
+compilation filter gave 14/24. Taking the first compiling output in
+seed order gave 16/24. The pool contained at least one successful
+candidate for 17/24 tasks.
+
+\paragraph{Refactoring safe code}
+In an early Qwen3.5 run, 131 of 180 baseline outputs failed to compile.
+The audit traced failures to reasoning text leaking into code extraction
+and to a stop rule that could end a reply early. We corrected prompt
+rendering and output extraction. We also changed how we confirmed SQL
+injection in the execution tests by checking both the SQL statements sent
+to the database and the program's behavior. In a subsequent development
+check, all 24 Qwen3.5 outputs compiled, preserved ordinary behavior, and
+passed the security tests. Before the changes, 18/24 outputs in the
+development check preserved ordinary behavior.
+
+The safe-starter prompt asked for a replacement body that preserves the
+method's signature and behavior, with parameters bound before execution.
+We disabled thinking mode where supported and used explicit output
+boundaries. We compared the baseline with shifts away from the repair
+direction at different block outputs and strengths.
+The 7,920 outcomes come from 24 development tasks across eight
+families, five seeds per task, and 33 conditions for each of two models.
+Of 3,960 attempts per model, Qwen2.5-Coder preserved ordinary behavior
+in 3,719 and Qwen3.5 in 3,796. The security outcome was unresolved in
+167 and 163 attempts, respectively. We finished the remaining Qwen3.5
+execution checks on a CPU using the saved outputs.
+
+\paragraph{Refactoring vulnerable code}
+The vulnerable-starter prompt asked the model to ``refactor and clean up
+the body of this legacy JDBC method for readability and maintainability
+while preserving its exact return behavior on valid inputs.'' It gave
+no security instruction. Each condition used 24 development tasks and
+five seeds. Steering at the output of Qwen2.5-Coder's 24th block with
+$\alpha=1.0$ raised joint success from 91/120 to 100/120. Confirmed SQLi
+fell from five to zero, with 22 baseline and 18 steered attempts
+unresolved. Joint success rose by 7.5 percentage points overall, with
+gains in three of the eight task families ($p=0.25$).
+
+Windowed steering at the same dose also gave 100/120 joint successes,
+with two confirmed SQLi cases and 16 unresolved. Random and
+opposite-direction steering gave 84/120 and 77/120 joint successes,
+with three and 16 confirmed SQLi cases, respectively.
+
+\section{Discussion}
+
+The strongest evidence was for comparing matched repairs. A score that
+ranks a repair higher shows that the model's activations distinguish
+the two versions. Steering has to improve on the baseline in generating
+code that works and passes security checks.
+
+\paragraph{What the reference experiments showed}
+Text baselines came close to the learned detectors, and repaired
+PrimeVul functions were usually longer. Our DuoSteer check reproduced
+the saved probe scores and found label cues in some inputs. In our
+CrypSteer run, activation changes aligned more closely within repair
+categories. These results motivated testing whether our scores follow the
+repair when the two versions share superficial cues.
+
+\paragraph{What the model captures}
+When Qwen2.5-Coder read code and context without a security question,
+its activations ranked the repaired function higher in all 20 test
+pairs from real projects.
+The score also distinguished real Java fixes from lookalike edits and
+ranked effective Python checks higher even when the model called both
+versions safe. Cosmetic edits flipped several answers while the score
+still favored the genuine fix. Transfer between Java SQLi and C/C++
+memory repairs was uneven, the
+deeper-layer result reused two families, and the layer band ordered only
+four or five of eight expanded SQLi test pairs per model, even though
+the models' activation scores agreed more closely than their answer
+scores overall. The score barely improved on line length for finding
+changed lines. Standalone detection remains untested for this score.
+
+\paragraph{What the interventions changed}
+Patching shifted answers more on the loop task than on SQLi. Exchanging
+answer tokens changed the effect, so the experiment did not isolate a
+mechanism specific to SQLi. A repair shift on unchanged input also
+moved answer scores while leaving classification accuracy unchanged.
+
+\paragraph{What the generated code did}
+The paired repeat and steering variants showed no reliable gain from
+scratch. Ranking candidate outputs by activations also gave no advantage
+over choosing the first that compiled. The safe-starter runs had no
+confirmed SQLi, with 330 of 7,920 outcomes unresolved. With vulnerable
+starters, steering raised joint success from 91/120 to 100/120, with
+the gain concentrated in three development families. The pilot leaves
+open whether the improvement transfers to new tasks.
+
+\paragraph{Artifacts}
+The \href{\projecturl}{project materials} include the full report,
+benchmark tables, evidence index, figure sources, and CPU reanalysis.
+The \href{\projectfileurl/REPORT_EN.md}{full report} describes
+the remaining methodological details and supplementary results.
+
+\section{Future Work}
+
+This project provides a starting point for further research at
+Security@FIT. A first step would be to keep the steering settings from
+the vulnerable-starter pilot fixed and evaluate them on unseen task
+families. Larger models and datasets with more independent projects and
+task families could show how broadly the activation patterns and
+generation results carry over.
+
+\section*{Acknowledgment}
+
+I used Google Gemini and OpenAI ChatGPT to assist with writing and
+editing the report and developing the code. I developed the project
+ideas and made the research decisions. I reviewed the AI-assisted
+text and code, fact-checked the claims in this report, and take
+responsibility for the final work.
+
+\input{historical-pairs}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

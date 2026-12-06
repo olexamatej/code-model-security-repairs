@@ -1,0 +1,352 @@
+% From presentation/: latexmk -pdf -interaction=nonstopmode -halt-on-error sco.tex
+% Resolve the bundled FIT template in editors that do not read latexmkrc.
+\makeatletter
+\def\input@path{{template/}}
+\makeatother
+\documentclass[english,wideratio]{fitthesispresn}
+\usepackage{array,booktabs}
+\usetikzlibrary{arrows.meta}
+
+\projectinfo{
+  title={How Large Language Models\\Respond to SQL Injection Repairs},
+  title.footer={Model Activations and SQL Injection},
+  author.name={Matej},
+  author.surname={Olexa},
+  date={}
+}
+\institute{SCO course project}
+\hypersetup{pdfauthor={Matej Olexa}}
+
+\begin{document}
+
+\frame[plain]{\titlepage}
+
+\begin{frame}{A customer lookup before and after a fix}
+  A Java method looks up a customer by name.
+
+  \bigskip
+  \begin{columns}[t,onlytextwidth]
+    \column{.47\textwidth}
+    \textbf{Before the fix}\\
+    The method inserts the name into the SQL command. Parts of the
+    name can be interpreted as instructions.
+
+    \column{.47\textwidth}
+    \textbf{After the fix}\\
+    The method sends a fixed query and passes the name separately
+    as a parameter.
+  \end{columns}
+
+  \bigskip
+  Both versions should return the same record for an ordinary name.
+\end{frame}
+
+\begin{frame}{Research question}
+  \noindent{\Large\bfseries Do security repairs produce a consistent change
+  in a code model's activations?\par}
+
+  \bigskip
+  I compare versions of the same function before and after a fix,
+  like the customer lookup. I also compare genuine repairs with edits
+  that leave the flaw in place.
+
+  \bigskip
+  I also test whether changing selected activations shifts the model's
+  answer to a security question.
+\end{frame}
+
+\begin{frame}{What I did}
+  \begin{columns}[T,onlytextwidth]
+    \column{.49\textwidth}
+    \begin{enumerate}
+      \setlength{\itemsep}{.65em}
+      \item \textbf{Data and tools}
+      \item \textbf{Reference experiments}
+      \item \textbf{Scoring real repairs}
+    \end{enumerate}
+    \column{.49\textwidth}
+    \begin{enumerate}
+      \setcounter{enumi}{3}
+      \setlength{\itemsep}{.65em}
+      \item \textbf{Transfer between fixes}
+      \item \textbf{Scores and verdicts}
+      \item \textbf{Attention-head patching}
+    \end{enumerate}
+  \end{columns}
+
+  \bigskip
+  {\small \textbf{Exploratory follow-up.} Steering on generated Java.}
+\end{frame}
+
+% text/project.tex, Controlled C memory-safety examples and SQLi datasets
+\begin{frame}{Data and tools}
+  I built a pipeline to run both versions through a model and collect
+  their activations.
+
+  \bigskip
+  \begin{columns}[t,onlytextwidth]
+    \column{.47\textwidth}
+    \textbf{Controlled cases}\\
+    I wrote cases with a known flaw and a known fix.
+
+    \medskip
+    \textbf{64 C11 pairs} for memory safety and
+    \textbf{96 Python/SQLite programs} for SQL injection, up from 48.
+
+    \column{.47\textwidth}
+    \textbf{Fixes from real projects}\\
+    I paired functions before and after their fixes to check the
+    pattern on code from other developers.
+
+    \medskip
+    Java SQLi fixes from \textbf{CVEfixes} and C/C++ memory fixes
+    from \textbf{PrimeVul}.
+  \end{columns}
+
+  \bigskip
+  {\small The two-model comparison used 57 SQLi pairs, including controls.}
+\end{frame}
+
+% text/project.tex, Reference experiments
+\begin{frame}{Reference experiments}
+  \textbf{CrypSteer}\\
+  I reran the analysis of cryptographic API repairs on 640 programs.
+
+  \bigskip
+  \textbf{DuoSteer}\\
+  I repeated the probe experiments on 2,500 Python pairs.
+
+  \bigskip
+  \textbf{CodeBERT}\\
+  I fine-tuned on Devign via CodeXGLUE and tested text and length baselines.
+\end{frame}
+
+\begin{frame}{What are model activations?}
+  A model reads code in chunks of text called \emph{tokens}.
+  At each layer, every token has a vector of numbers called an \emph{activation}.
+
+  \vspace{1em}
+  \centering
+  \begin{tikzpicture}[
+    x=1cm, y=1cm, >=Stealth,
+    flow node/.style={draw=black!25, minimum height=8mm, inner xsep=4pt, font=\small}]
+    \node[flow node] (code) at (0,0) {Source code};
+    \node[flow node] (tokens) at (2.15,0) {Tokens};
+    \node[flow node,draw=fitdark,fill=fitblue!12] (layers) at (4.55,0) {Model layers};
+    \node[flow node] (output) at (7.5,0) {Next token};
+    \draw[->] (code) -- (tokens);
+    \draw[->] (tokens) -- (layers);
+    \draw[->] (layers) -- (output);
+    \draw[densely dotted,fitdark,thick] (layers.south) -- (4.55,-.7);
+    \node[font=\small\bfseries] at (4.55,-.96) {Activation for one token at one layer};
+    \begin{scope}[shift={(3,-2.11)},x=.63cm,y=.67cm]
+      \draw[black!55] (-.45,0) -- (5.35,0) node[right,font=\scriptsize] {$0$};
+      \foreach \index/\value in {0/.48,1/-.36,2/1.05,3/.74,4/-.63,5/.37} {
+        \fill[fitdark] (\index-.2,0) rectangle (\index+.2,\value);
+      }
+      \node[font=\scriptsize,text=black!65] at (2.45,-1) {Illustrative vector components};
+    \end{scope}
+  \end{tikzpicture}
+
+  \vspace{.6em}
+  {\small I can average activations across code tokens to get one vector for the function.}
+\end{frame}
+
+\begin{frame}{Measuring a repair inside the model}
+  Imagine the blue pair is our customer lookup. Each point represents
+  one version. The arrow shows the change in activations after the fix.
+
+  \medskip
+  \begin{columns}[c,onlytextwidth]
+    \column{.56\textwidth}
+    \centering
+    \begin{tikzpicture}[x=.85cm,y=.85cm,>=Stealth]
+      \draw[->,black!55] (0,0) -- (5.8,0) node[below left,font=\scriptsize] {component 1};
+      \draw[->,black!55] (0,0) -- (0,4.5) node[right,font=\scriptsize] {component 2};
+
+      % Activation changes in the reference pairs.
+      \foreach \xa/\ya/\xb/\yb in {.55/1.2/2.48/1.94,1.1/2.34/3/3.3,2.72/.73/4.65/1.66} {
+        \draw[->,gray,thick] (\xa,\ya) -- (\xb,\yb);
+        \fill[gray] (\xa,\ya) circle (1.5pt);
+      }
+
+      % Held-out pair and reference direction.
+      \coordinate (before) at (3.08,2.50);
+      \coordinate (after) at (5.05,3.34);
+      \draw[->,fitdark,very thick,shorten >=2pt] (before) -- (after);
+      \fill[fitdark] (before) circle (1.7pt) node[below,font=\scriptsize,text=black] {before fix};
+      \fill[fitdark] (after) circle (1.7pt) node[above,font=\scriptsize] {after fix};
+
+      % The dashed vector is parallel to the mean of the three gray arrows.
+      \draw[->,densely dashed,fitdark,thick] (2.48,3.62) -- ++(1.92,.8767);
+      \node[above,fitdark,font=\scriptsize,inner sep=2pt]
+        at (3.44,4.63) {repair direction};
+    \end{tikzpicture}
+
+    {\scriptsize Illustration of activation space in two dimensions}
+    \column{.40\textwidth}
+    \raggedright
+    \textbf{Reference pairs}\\
+    I subtract the activation before the fix from the activation after it.
+
+    \medskip
+    \textbf{Repair direction}\\
+    The dashed arrow follows the average of the gray arrows.
+
+    \medskip
+    \textbf{New pair}\\
+    I score how far the blue arrow moves in that direction.
+  \end{columns}
+\end{frame}
+
+% text/project.tex, Real-world repairs and lookalike edits
+\begin{frame}{Scoring real repairs}
+  I learned the repair direction from reference pairs. I then compared
+  functions before and after their fixes on held-out projects, just as
+  in the customer lookup.
+
+  \medskip
+  \begin{columns}[t,onlytextwidth]
+    \column{.47\textwidth}
+    {\color{fitdark}\Huge\bfseries 20/20\par}
+    \smallskip
+    \textbf{Fix vs. vulnerable version}\\
+    The fix scored higher in all 10 Java SQLi pairs and all 10 C/C++
+    memory-safety pairs from held-out projects.
+
+    \column{.47\textwidth}
+    {\color{fitdark}\Huge\bfseries 19/19\par}
+    \smallskip
+    \textbf{Java repair vs. placebo edit}\\
+    The real fix scored higher than a similar edit that left
+    the vulnerability in place.
+  \end{columns}
+
+  \medskip
+  {\small I used code and context for the scores above. In a separate run
+  I asked Qwen2.5 whether the function was vulnerable and scored its answers.
+  The placebo comparison included reference pairs.}
+\end{frame}
+
+% text/project.tex, Does it matter which input is checked?
+\begin{frame}{Transfer between fixes}
+  I learned a direction from one kind of SQLi fix and tested it on
+  the other. The fixes either bind a query parameter or check that
+  an input is a number.
+
+  \bigskip
+  \begin{center}
+    \renewcommand{\arraystretch}{1.24}
+    \begin{tabular}{@{}lc@{}}
+      \toprule
+      Layers used & Pairs ranked correctly in each direction \\
+      \midrule
+      Original early layer & 0/4 \\
+      Average across deeper layers & \textbf{4/4} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \medskip
+  {\small Both results use the same cases from two test families.}
+\end{frame}
+
+% The chart is illustrative. Counts are from the controlled Python/SQLite test.
+\begin{frame}{Scores and verdicts}
+  \centering
+  \begin{tikzpicture}[x=8.7cm,y=1cm,>=Stealth]
+    \fill[fitblue!9] (.5,.05) rectangle (1,1.95);
+    \draw[->,black!65] (-.015,.05) -- (1.018,.05);
+    \draw[dashed,black!65] (.5,.05) -- (.5,1.98);
+    \node[above,font=\scriptsize] at (.5,1.98) {Decision threshold};
+    \node[anchor=west,font=\small] at (.017,1.72) {Model says “vulnerable”};
+    \node[anchor=east,font=\small] at (.982,1.72) {Model says “safe”};
+
+    \fill[black!66] (.62,.83) circle (2.25pt);
+    \fill[fitdark] (.86,.83) circle (2.25pt);
+    \node[below,font=\scriptsize,align=center] at (.62,.71) {Ineffective\\edit};
+    \node[below,font=\scriptsize,align=center,fitdark] at (.86,.71) {Effective\\protection};
+    \node[below left,font=\scriptsize,text=black!65] at (1.018,.05) {Higher safety score};
+  \end{tikzpicture}
+
+  {\scriptsize Illustration of how a score becomes a verdict}
+
+  \vspace{1em}
+  \raggedright
+  The model's answer score and my activation score both ranked
+  the effective protection higher in \emph{all four test pairs}.
+  The model still called all four ineffective edits safe.
+\end{frame}
+
+% text/project.tex, What Changes When We Intervene in the Model?
+% Positive shifts use values from repaired code or code with a loop.
+\begin{frame}{Attention-head patching}
+  In \emph{activation patching}, I copied the outputs of three selected
+  attention heads from one run of the model into another.
+
+  \vspace{1em}
+  \centering
+  \begin{tikzpicture}[x=5.65cm,y=.82cm,>=Stealth]
+    \node[anchor=west,font=\small\bfseries] at (0,2.82) {Mean shift in answer score};
+    \node[anchor=east,font=\small] at (-.04,1.91) {SQLi question};
+    \node[anchor=east,font=\small] at (-.04,.93) {Loop question};
+    \draw[black!40] (0,.46) -- (0,2.35);
+    \fill[fitdark] (0,1.69) rectangle (.469,2.13);
+    \fill[fitblue] (0,.71) rectangle (.849,1.15);
+    \node[anchor=west,font=\small] at (.479,1.91) {$+0.47$};
+    \node[anchor=west,font=\small] at (.859,.93) {$+0.85$};
+  \end{tikzpicture}
+
+  \vspace{.65em}
+  \raggedright
+  The same heads shifted the score more on the unrelated loop question.
+\end{frame}
+
+% text/project.tex, Does Steering Improve Executable Code?
+\begin{frame}{Exploratory Java follow-up}
+  I shifted activations during generation and ran the Java output
+  against H2 to check functionality and SQL injection.
+
+  \medskip
+  \small
+  \renewcommand{\arraystretch}{1.30}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.33\textwidth}>{\raggedright\arraybackslash}p{.61\textwidth}@{}}
+    \toprule
+    Task & Result \\
+    \midrule
+    Write code from scratch &
+      \textbf{53/120} without steering, \textbf{58/120} with steering.
+      The gain remained uncertain. \\
+    Refactor safe code &
+      \textbf{7,920} attempts across baseline and shifts away from the
+      repair direction. No confirmed SQLi, 330 unresolved. \\
+    Refactor vulnerable code &
+      \textbf{91/120} without steering, \textbf{100/120} with steering.
+      This was a pilot on development tasks. \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  {\scriptsize A successful output worked and passed the security tests.}
+\end{frame}
+
+\begin{frame}{What the project showed}
+  \textbf{A pattern across repairs}
+
+  The activation score ranked the repair higher in all 20 test pairs
+  from held-out projects.
+
+  \bigskip
+  \textbf{Ranking and verdicts}
+
+  Two versions can be ranked correctly while both receive the same
+  yes/no answer.
+
+  \bigskip
+  \textbf{Changing answers}
+
+  The same attention heads shifted answers about both SQL injection
+  and loops.
+\end{frame}
+
+\end{document}

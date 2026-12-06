@@ -1,0 +1,26 @@
+{
+  "splits": {
+    "off_task": {
+      "families": 12,
+      "attempts": 60,
+      "baseline_successes": 32,
+      "repair_successes": 32,
+      "family_mean": 4.625929269271485e-18,
+      "bootstrap95": [
+        -0.11666666666666665,
+        0.11666666666666665
+      ]
+    },
+    "test": {
+      "families": 8,
+      "attempts": 120,
+      "baseline_successes": 53,
+      "repair_successes": 58,
+      "family_mean": 0.04166666666666667,
+      "bootstrap95": [
+        -0.04166666666666667,
+        0.13333333333333333
+      ]
+    }
+  }
+}

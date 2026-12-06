@@ -1,0 +1,12 @@
+cohort,contrast,subset,n_parents,n_groups,site28_wins,band_norm_wins,band_unnorm_wins,group_mean_band_norm_gap,group_sign_flip_p
+sqli,original_after_minus_unsafe_placebo,all,19,9,19,19,19,0.32488255767067886,0.00390625
+sqli,original_after_minus_unsafe_placebo,edit_size_matched,4,3,4,4,4,0.3065875174689032,0.25
+sqli,minimal_fix_minus_unsafe_placebo,all,8,4,8,8,8,0.4153596283110693,0.125
+sqli,minimal_fix_minus_unsafe_placebo,edit_size_matched,3,2,3,3,3,0.3477830787592754,0.5
+sqli,original_after_minus_benign_before,all,19,9,19,19,19,0.5514418004690188,0.00390625
+memory,original_after_minus_unsafe_placebo,all,9,8,5,6,6,0.010711630376899577,0.7109375
+memory,original_after_minus_unsafe_placebo,edit_size_matched,7,6,4,6,6,0.04829054143485023,0.0625
+memory,minimal_fix_minus_unsafe_placebo,all,3,3,1,2,1,0.0841904398915973,0.5
+memory,minimal_fix_minus_unsafe_placebo,edit_size_matched,1,1,0,1,0,0.041930923018538034,1.0
+memory,original_after_minus_benign_before,all,14,12,14,13,13,0.2737555831681033,0.00048828125
+memory,original_after_minus_benign_before,edit_size_matched,4,4,4,4,4,0.2383187909535861,0.125

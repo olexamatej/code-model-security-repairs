@@ -1,0 +1,13 @@
+cohort,split,n_pairs,n_groups,native_pair_thresh_correct,native_pair_thresh_rate,native_cp95_lo,native_cp95_hi,native_continuous_order,geom_last_site_order,geom_band_order,geom_band_rate,geom_band_cp95_lo,geom_band_cp95_hi,geom_band_group_sign_flip_p,notes
+SQLi-r5 Relevance (fixed dir),held-out test (2 fam),4,2,0,0.0,0.0,0.6024,4,4,4,1.0,0.3976,1.0,0.5,Native threshold misclassifies 4/4 irrelevant_guard as safe; prompt_end readout
+SQLi-r5 Relevance (safe_trap dir),held-out test (2 fam),4,2,0,0.0,0.0,0.6024,4,4,4,1.0,0.3976,1.0,0.5,Native threshold misclassifies 4/4 irrelevant_guard as safe; prompt_end readout
+N3 Java SQLi,held-out test,6,2,6,1.0,0.5407,1.0,6,6,6,1.0,0.5407,1.0,0.5,Readout A (neutral_code_mean) vs native B/C classification
+N5 Java SQLi,held-out unseen projects,4,4,3,0.75,0.1941,0.9937,3,4,4,1.0,0.3976,1.0,0.125,Frozen N3 train direction on unseen projects
+Combined N3+N5 Java SQLi,held-out test,10,6,9,0.9,0.555,0.9975,9,10,10,1.0,0.6915,1.0,0.03125,Aggregated held-out test pairs across N3 + N5
+N3 C/C++ CWE-787,held-out test,4,4,0,0.0,0.0,0.6024,2,4,2,0.5,0.0676,0.9324,0.5,Readout A (neutral_code_mean) vs native B/C classification
+N5 C/C++ CWE-787,held-out unseen projects,6,6,0,0.0,0.0,0.4593,3,6,4,0.6667,0.2228,0.9567,0.125,Frozen N3 train direction on unseen projects
+Combined N3+N5 C/C++ CWE-787,held-out test,10,10,0,0.0,0.0,0.3085,5,10,6,0.6,0.2624,0.8784,0.039062,Aggregated held-out test pairs across N3 + N5
+Two-Model SQLi (Qwen2.5-Coder-7B),held-out test (8 pairs),8,4,2,0.25,0.0319,0.6509,7,3,4,0.5,0.157,0.843,0.375,Readout A neutral_code_mean vs native question classification
+Two-Model SQLi (Qwen2.5-Coder-7B),all 57 pairs,57,17,45,0.7895,0.6611,0.8862,54,51,53,0.9298,0.83,0.9805,7.6e-05,Readout A neutral_code_mean vs native question classification
+Two-Model SQLi (Qwen3.5-9B),held-out test (8 pairs),8,4,0,0.0,0.0,0.3694,5,5,5,0.625,0.2449,0.9148,0.25,Readout A neutral_code_mean vs native question classification
+Two-Model SQLi (Qwen3.5-9B),all 57 pairs,57,17,0,0.0,0.0,0.0627,53,52,53,0.9298,0.83,0.9805,3.1e-05,Readout A neutral_code_mean vs native question classification

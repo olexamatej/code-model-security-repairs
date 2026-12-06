@@ -1,0 +1,40 @@
+{
+  "group_inference": {
+    "status": "exploratory",
+    "groups": 17,
+    "draws": 2000,
+    "unit": "equal-weight project/CVE/parent relation-group means",
+    "metrics": {
+      "spearman_shift": {
+        "estimate": 0.48284313725490197,
+        "bootstrap_95": [
+          -0.09325915738292458,
+          0.8640748873311885
+        ],
+        "monte_carlo_p": 0.054972513743128434
+      },
+      "spearman_cosine": {
+        "estimate": 0.8627450980392157,
+        "bootstrap_95": [
+          0.6054104100052617,
+          0.9372706242158093
+        ],
+        "monte_carlo_p": 0.0004997501249375312
+      },
+      "cka_scalar_summaries": {
+        "estimate": 0.9902834699298307,
+        "bootstrap_95": [
+          0.9772987945426874,
+          0.9955953418345003
+        ],
+        "monte_carlo_p": 0.0004997501249375312
+      }
+    }
+  },
+  "cka_sensitivity_diagnostics": {
+    "raw_five_scalars": 0.9853281429295241,
+    "column_standardized": 0.5964002577499167,
+    "without_delta_norm": 0.2927862861599669,
+    "purpose": "Diagnostics only; none selected as a replacement primary result"
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "documents": {
+    "circuit": {
+      "acquired_utc": "2026-11-05T17:52:36.935480+00:00",
+      "bytes": 2497217,
+      "path": "documents/circuit.pdf",
+      "sha256": "32736dbdabbb282b39dd742e1df926be7c5fa028990b02e31e5c5385d94e02e9",
+      "url": "https://arxiv.org/pdf/2605.29901"
+    },
+    "cka": {
+      "acquired_utc": "2026-11-05T17:52:45.025562+00:00",
+      "bytes": 2013617,
+      "path": "documents/cka.pdf",
+      "sha256": "ed7da67c8a73d90966d91f0d4e9c006e9113d113fe16d77fbde1022a90c38bea",
+      "url": "https://arxiv.org/pdf/1905.00414"
+    },
+    "control-tasks": {
+      "acquired_utc": "2026-11-05T17:52:43.246748+00:00",
+      "bytes": 960430,
+      "path": "documents/control-tasks.pdf",
+      "sha256": "5fc41d60b1a9b8974f6a28dae562b9d118ace511e833d0107c6013583945426a",
+      "url": "https://arxiv.org/pdf/1909.03368"
+    },
+    "d2a": {
+      "acquired_utc": "2026-11-05T17:56:09.280708+00:00",
+      "bytes": 659025,
+      "path": "documents/d2a.pdf",
+      "sha256": "fce6dcccac76c6e1ac80d491a9b8da50b562a97f444fcb2f09913586f2af32df",
+      "url": "https://arxiv.org/pdf/2102.07995"
+    },
+    "diversevul": {
+      "acquired_utc": "2026-11-05T17:52:44.900047+00:00",
+      "bytes": 809312,
+      "path": "documents/diversevul.pdf",
+      "sha256": "2522c0b461044e244b0f4bb66600cc2a92df6ea5a888fac54ed5e72c6d059c0d",
+      "url": "https://arxiv.org/pdf/2304.00409"
+    },
+    "drift": {
+      "acquired_utc": "2026-11-05T17:52:40.791043+00:00",
+      "bytes": 1617634,
+      "path": "documents/drift.pdf",
+      "sha256": "64d6bdb18cde0ddada374bb1ea095d259fcfc0225215718702c46ff0ed548b19",
+      "url": "https://arxiv.org/pdf/2609.21203"
+    },
+    "duosteer": {
+      "acquired_utc": "2026-11-05T17:52:35.913643+00:00",
+      "bytes": 532626,
+      "path": "documents/duosteer.pdf",
+      "sha256": "4319b92bc011e8b00661494596b0957b886968eebc144538174dd46fc9695e06",
+      "url": "https://arxiv.org/pdf/2608.30025"
+    },
+    "linear-probes": {
+      "acquired_utc": "2026-11-05T17:52:43.028888+00:00",
+      "bytes": 1662220,
+      "path": "documents/linear-probes.pdf",
+      "sha256": "50bbea37d47d16bd026ed295fdfc68d4cc285b92c3036a1b53bba3f7e979e1c9",
+      "url": "https://arxiv.org/pdf/1610.01644"
+    },
+    "lpass": {
+      "acquired_utc": "2026-11-05T17:52:39.695389+00:00",
+      "bytes": 2074412,
+      "path": "documents/lpass.pdf",
+      "sha256": "c9821da4d683382e2b5196080a3133b28c403a6adc1599e24fdc19f0c0ee60d9",
+      "url": "https://arxiv.org/pdf/2505.24451"
+    },
+    "malicious-neurons": {
+      "acquired_utc": "2026-11-05T17:52:42.928831+00:00",
+      "bytes": 2504242,
+      "path": "documents/malicious-neurons.pdf",
+      "sha256": "37ae64cfbd2a6ceff514e56003f72f166ebc15613efd125ff50185bd9c33b2e8",
+      "url": "https://arxiv.org/pdf/2607.10221"
+    },
+    "neuron-guided": {
+      "acquired_utc": "2026-11-05T17:52:42.191047+00:00",
+      "bytes": 1328058,
+      "path": "documents/neuron-guided.pdf",
+      "sha256": "23797327806aad0ffddb207c4536afbc7e6e268b59371ad30a86ce84d144acbd",
+      "url": "https://arxiv.org/pdf/2512.19980"
+    },
+    "patching": {
+      "acquired_utc": "2026-11-05T17:52:44.307059+00:00",
+      "bytes": 1332169,
+      "path": "documents/patching.pdf",
+      "sha256": "8ba9f928e321ad2f319bf0ac62ae582d8a70befbe88d0f85773302d64252d396",
+      "url": "https://arxiv.org/pdf/2309.16042"
+    },
+    "prefill": {
+      "acquired_utc": "2026-11-05T17:52:38.152721+00:00",
+      "bytes": 244823,
+      "path": "documents/prefill.pdf",
+      "sha256": "03edc37b377e4610c55d1b4c32477ecc8d4360d1ada6c48fb556960c11520dea",
+      "url": "https://arxiv.org/pdf/2608.16970"
+    },
+    "primevul": {
+      "acquired_utc": "2026-11-05T17:52:44.658584+00:00",
+      "bytes": 760587,
+      "path": "documents/primevul.pdf",
+      "sha256": "a0e8c207f246576f9b4c78e86726fc2056cef00143a4644849ab14e15f889287",
+      "url": "https://arxiv.org/pdf/2403.18624"
+    },
+    "repe": {
+      "acquired_utc": "2026-11-05T17:52:43.756749+00:00",
+      "bytes": 10661161,
+      "path": "documents/repe.pdf",
+      "sha256": "5cd54799f795433bd6652231e0d113dead887f21c798148619fc0ce6f0fd589f",
+      "url": "https://arxiv.org/pdf/2310.01405"
+    },
+    "scs-code": {
+      "acquired_utc": "2026-11-05T17:52:38.081905+00:00",
+      "bytes": 3646561,
+      "path": "documents/scs-code.pdf",
+      "sha256": "9297246e3adac5e8b84492af958c440ff23720d0667d4d1e0d9bb2eac31e57bf",
+      "url": "https://arxiv.org/pdf/2603.11212"
+    },
+    "semantics": {
+      "acquired_utc": "2026-11-05T17:52:40.402979+00:00",
+      "bytes": 1324632,
+      "path": "documents/semantics.pdf",
+      "sha256": "eb5505bbe84f2e631ea7991c8007cf9ce9c3a70efc48ba071a06502f3509f61a",
+      "url": "https://arxiv.org/pdf/2311.04109"
+    },
+    "top-score": {
+      "acquired_utc": "2026-11-05T17:52:44.391964+00:00",
+      "bytes": 463491,
+      "path": "documents/top-score.pdf",
+      "sha256": "0080db1e0db3f4b53f6d9e12d8381a0142244d6eae08753ec2408918680dd3a0",
+      "url": "https://arxiv.org/pdf/2408.12986"
+    },
+    "types": {
+      "acquired_utc": "2026-11-05T17:52:41.838989+00:00",
+      "bytes": 1721648,
+      "path": "documents/types.pdf",
+      "sha256": "75b7ff9699109e621dbb1730b0f2c265be249acdec1145fc111cc6dab51ba246",
+      "url": "https://arxiv.org/pdf/2404.01903"
+    }
+  },
+  "errors": [],
+  "manifest_path": "research/methods.json",
+  "manifest_sha256": "279de690a3ec62f3ee6034b8a4b6e3cac990e8585e43ebcca95a3e417fb6d361",
+  "paper_sources": {
+    "big-vul": [
+      "https://github.com/ZeoVan/MSR_20_Code_vulnerability_CSV_Dataset"
+    ],
+    "circuit": [],
+    "circuit-tracer": [
+      "https://github.com/safety-research/circuit-tracer"
+    ],
+    "cka": [
+      "https://github.com/google-research/google-research"
+    ],
+    "control-tasks": [
+      "https://github.com/john-hewitt/control-tasks"
+    ],
+    "d2a": [
+      "https://github.com/IBM/D2A"
+    ],
+    "diversevul": [
+      "https://github.com/wagner-group/diversevul"
+    ],
+    "drift": [],
+    "duosteer": [
+      "https://github.com/Ziyu-Yao-NLP-Lab/DuoSteer-Safe-Correct-Code-Gen"
+    ],
+    "linear-probes": [],
+    "lpass": [
+      "https://github.com/Luisibear98/LPASS-pruning"
+    ],
+    "malicious-neurons": [],
+    "neuron-guided": [
+      "https://github.com/mmuzhi/Neuron-Guided-Interpretation-of-CodeLLMs"
+    ],
+    "patching": [
+      "https://github.com/redwoodresearch/Easy-Transformer"
+    ],
+    "prefill": [],
+    "primevul": [
+      "https://github.com/DLVulDet/PrimeVul"
+    ],
+    "repe": [
+      "https://github.com/andyzoujm/representation-engineering"
+    ],
+    "scs-code": [],
+    "semantics": [],
+    "top-score": [
+      "https://github.com/niklasrisse/TopScoreWrongExam"
+    ],
+    "types": []
+  },
+  "schema_version": 1,
+  "sources": {
+    "https://github.com/DLVulDet/PrimeVul": {
+      "acquired_utc": "2026-11-05T17:52:13.166930+00:00",
+      "commit": "6f54687c84947b1d17486495440b37030d147289",
+      "dirty": false,
+      "licenses": [
+        {
+          "path": "LICENSE",
+          "sha256": "49c31acfd9078e8d4548c8cf3a712ed24db3fa03a04544ee63e82a221145c9a7"
+        }
+      ],
+      "origin": "https://github.com/DLVulDet/PrimeVul",
+      "path": "repositories/PrimeVul-71fc74804157",
+      "remote_default_commit": "6f54687c84947b1d17486495440b37030d147289",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "4fc46c42071f77cfa4a4d76f2fc812ef6dd1b7f1",
+      "url": "https://github.com/DLVulDet/PrimeVul",
+      "worktree_status": []
+    },
+    "https://github.com/IBM/D2A": {
+      "acquired_utc": "2026-11-05T17:52:14.068203+00:00",
+      "commit": "3f7570a50c62c9058b41e9d706805cb4ac28b8cd",
+      "dirty": false,
+      "licenses": [
+        {
+          "path": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "origin": "https://github.com/IBM/D2A",
+      "path": "repositories/D2A-b5cc7aa7c1cc",
+      "remote_default_commit": "3f7570a50c62c9058b41e9d706805cb4ac28b8cd",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "c788d2acf8dc18a99ce8b198feafff40ae2b0d49",
+      "url": "https://github.com/IBM/D2A",
+      "worktree_status": []
+    },
+    "https://github.com/Luisibear98/LPASS-pruning": {
+      "acquired_utc": "2026-11-05T17:52:14.924052+00:00",
+      "commit": "3680e57313a5715f0abd41ee7d98d2eee3d3042a",
+      "dirty": false,
+      "licenses": [],
+      "origin": "https://github.com/Luisibear98/LPASS-pruning",
+      "path": "repositories/LPASS-pruning-fd073a5bda60",
+      "remote_default_commit": "3680e57313a5715f0abd41ee7d98d2eee3d3042a",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "0ac226871256be431b8881d430959a642a699ca6",
+      "url": "https://github.com/Luisibear98/LPASS-pruning",
+      "worktree_status": []
+    },
+    "https://github.com/ZeoVan/MSR_20_Code_vulnerability_CSV_Dataset": {
+      "acquired_utc": "2026-11-05T17:52:19.300624+00:00",
+      "commit": "6022ca320b2204baa6ae1ba50e6564b717a8be51",
+      "dirty": false,
+      "licenses": [
+        {
+          "path": "LICENSE",
+          "sha256": "cc8a397b2ca23d7a0bbcf27e6e7cd4eafc511a18588c219e97daf4371ac01033"
+        }
+      ],
+      "origin": "https://github.com/ZeoVan/MSR_20_Code_vulnerability_CSV_Dataset",
+      "path": "repositories/MSR_20_Code_vulnerability_CSV_Dataset-5044a2632f6f",
+      "remote_default_commit": "6022ca320b2204baa6ae1ba50e6564b717a8be51",
+      "remote_default_ref": "refs/remotes/origin/master",
+      "sparse_paths": [],
+      "tree": "551531d4a2648566bf02684f1321a1947b1b3645",
+      "url": "https://github.com/ZeoVan/MSR_20_Code_vulnerability_CSV_Dataset",
+      "worktree_status": []
+    },
+    "https://github.com/Ziyu-Yao-NLP-Lab/DuoSteer-Safe-Correct-Code-Gen": {
+      "acquired_utc": "2026-11-05T17:52:20.564598+00:00",
+      "commit": "9c491bb990100c685714b2c731a08b53d6c2fadf",
+      "dirty": false,
+      "licenses": [],
+      "origin": "https://github.com/Ziyu-Yao-NLP-Lab/DuoSteer-Safe-Correct-Code-Gen",
+      "path": "repositories/DuoSteer-Safe-Correct-Code-Gen-93fde9d288f8",
+      "remote_default_commit": "9c491bb990100c685714b2c731a08b53d6c2fadf",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "6ea82c6997ffd6a9428a26332d40c9f6fbbcbb3d",
+      "url": "https://github.com/Ziyu-Yao-NLP-Lab/DuoSteer-Safe-Correct-Code-Gen",
+      "worktree_status": []
+    },
+    "https://github.com/andyzoujm/representation-engineering": {
+      "acquired_utc": "2026-11-05T17:52:21.508941+00:00",
+      "commit": "5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e",
+      "dirty": false,
+      "licenses": [
+        {
+          "path": "LICENSE",
+          "sha256": "1e4bb8e2313ef9ff36033526503aa8837c80ba1d4c055c2e7d9977760028eec7"
+        }
+      ],
+      "origin": "https://github.com/andyzoujm/representation-engineering",
+      "path": "repositories/representation-engineering-f6b2eba4c229",
+      "remote_default_commit": "5455d8a375d5fb1cb191f9ebcd089b7c21e9a31e",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "fb2fbe7a209abc1e127e5c24571893a99e884f8e",
+      "url": "https://github.com/andyzoujm/representation-engineering",
+      "worktree_status": []
+    },
+    "https://github.com/google-research/google-research": {
+      "acquired_utc": "2026-11-05T17:52:24.010246+00:00",
+      "commit": "0f47c6e9a16935a8d8124f80d75cfc82784ac83d",
+      "dirty": false,
+      "licenses": [],
+      "origin": "https://github.com/google-research/google-research",
+      "path": "repositories/google-research-814ab5b83932",
+      "remote_default_commit": "0f47c6e9a16935a8d8124f80d75cfc82784ac83d",
+      "remote_default_ref": "refs/remotes/origin/master",
+      "sparse_paths": [
+        "representation_similarity"
+      ],
+      "tree": "eb4e1b5f45769c51c0cd1ee9bf6143a4c72ef87c",
+      "url": "https://github.com/google-research/google-research",
+      "worktree_status": []
+    },
+    "https://github.com/john-hewitt/control-tasks": {
+      "acquired_utc": "2026-11-05T17:52:25.046435+00:00",
+      "commit": "be70d7f42324797dcf2bb5360a94d8e64100fea8",
+      "dirty": false,
+      "licenses": [
+        {
+          "path": "LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        }
+      ],
+      "origin": "https://github.com/john-hewitt/control-tasks",
+      "path": "repositories/control-tasks-e29fe2e10def",
+      "remote_default_commit": "be70d7f42324797dcf2bb5360a94d8e64100fea8",
+      "remote_default_ref": "refs/remotes/origin/master",
+      "sparse_paths": [],
+      "tree": "6251dc6867b1a27e3de4a6056ce9f6721edb6fab",
+      "url": "https://github.com/john-hewitt/control-tasks",
+      "worktree_status": []
+    },
+    "https://github.com/mmuzhi/Neuron-Guided-Interpretation-of-CodeLLMs": {
+      "acquired_utc": "2026-11-05T17:52:32.315352+00:00",
+      "commit": "130125bf197d181a29e94d42c23f0d177c3bee79",
+      "dirty": false,
+      "licenses": [],
+      "origin": "https://github.com/mmuzhi/Neuron-Guided-Interpretation-of-CodeLLMs",
+      "path": "repositories/Neuron-Guided-Interpretation-of-CodeLLMs-c059d27c93fd",
+      "remote_default_commit": "130125bf197d181a29e94d42c23f0d177c3bee79",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "c5adee3dd5c6aec9084931e155245e4a40fe0191",
+      "url": "https://github.com/mmuzhi/Neuron-Guided-Interpretation-of-CodeLLMs",
+      "worktree_status": []
+    },
+    "https://github.com/niklasrisse/TopScoreWrongExam": {
+      "acquired_utc": "2026-11-05T17:52:33.110521+00:00",
+      "commit": "8c5e441113a325be116a8fb613511dc5aada2ed2",
+      "dirty": false,
+      "licenses": [
+        {
+          "path": "LICENSE",
+          "sha256": "a568a26376d5c8cfc7f64af7eaf4adf5175c1ef40185a11e4395f29e3c7ffd3c"
+        }
+      ],
+      "origin": "https://github.com/niklasrisse/TopScoreWrongExam",
+      "path": "repositories/TopScoreWrongExam-0fa099e271f0",
+      "remote_default_commit": "8c5e441113a325be116a8fb613511dc5aada2ed2",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "db516d66bf325e02bf0a6b1c10f4ae087f6eab78",
+      "url": "https://github.com/niklasrisse/TopScoreWrongExam",
+      "worktree_status": []
+    },
+    "https://github.com/redwoodresearch/Easy-Transformer": {
+      "acquired_utc": "2026-11-05T17:52:34.004041+00:00",
+      "commit": "ea15315dd24481e9e2ac5c3ef335d82907a1dc34",
+      "dirty": false,
+      "licenses": [
+        {
+          "path": "LICENSE",
+          "sha256": "52b805cc952e6830623831cb38031f3e56f49e20ee28fe917b5a3b1d941a98de"
+        }
+      ],
+      "origin": "https://github.com/redwoodresearch/Easy-Transformer",
+      "path": "repositories/Easy-Transformer-c3699ab296ed",
+      "remote_default_commit": "ea15315dd24481e9e2ac5c3ef335d82907a1dc34",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "e8c71078cb834dd256f867b10ae56688125835d3",
+      "url": "https://github.com/redwoodresearch/Easy-Transformer",
+      "worktree_status": []
+    },
+    "https://github.com/safety-research/circuit-tracer": {
+      "acquired_utc": "2026-11-05T17:52:35.097642+00:00",
+      "commit": "255d989e93be1299d53d67b59e9fd76a0e274b14",
+      "dirty": false,
+      "licenses": [
+        {
+          "path": "LICENSE",
+          "sha256": "bceacf19382a79e0c4af77318f59dffde6d2f1fcfc93abab5465ac9d8b01605a"
+        },
+        {
+          "path": "circuit_tracer/frontend/assets/LICENSE",
+          "sha256": "cbc09e88fe9077d8f189d7c58cf932661b118ecf576ab3083150cff75959b091"
+        }
+      ],
+      "origin": "https://github.com/safety-research/circuit-tracer",
+      "path": "repositories/circuit-tracer-96b5d44b6677",
+      "remote_default_commit": "255d989e93be1299d53d67b59e9fd76a0e274b14",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "03d3ed01533d9cf8c8f91c1c35bf508d3134e09a",
+      "url": "https://github.com/safety-research/circuit-tracer",
+      "worktree_status": []
+    },
+    "https://github.com/wagner-group/diversevul": {
+      "acquired_utc": "2026-11-05T17:52:35.816180+00:00",
+      "commit": "50a2c18b810252a79c892d8b5d96cd61a656b2da",
+      "dirty": false,
+      "licenses": [],
+      "origin": "https://github.com/wagner-group/diversevul",
+      "path": "repositories/diversevul-22fd99e63994",
+      "remote_default_commit": "50a2c18b810252a79c892d8b5d96cd61a656b2da",
+      "remote_default_ref": "refs/remotes/origin/main",
+      "sparse_paths": [],
+      "tree": "811a57a344acc5fe2653e60e705a256155ee098c",
+      "url": "https://github.com/wagner-group/diversevul",
+      "worktree_status": []
+    }
+  },
+  "unavailable_code": [
+    {
+      "paper_id": "circuit",
+      "reason": "HTTP 403 at public repository API; browser page has no readable content.",
+      "url": "https://anonymous.4open.science/r/LLMvul-02E6/"
+    },
+    {
+      "paper_id": "scs-code",
+      "reason": "HTTP 403 at public repository API and README endpoints.",
+      "url": "https://anonymous.4open.science/r/codellm-steering-BED7"
+    },
+    {
+      "paper_id": "prefill",
+      "reason": "No author repository found in primary paper or author research page."
+    },
+    {
+      "paper_id": "semantics",
+      "reason": "Web fetch returned HTTP 403; direct request returned HTTP 202 with an empty body.",
+      "url": "https://figshare.com/s/4a16a528d6874aad51a0"
+    },
+    {
+      "paper_id": "drift",
+      "reason": "No author repository found in full primary HTML or targeted author/title searches."
+    },
+    {
+      "paper_id": "types",
+      "reason": "No author code repository found in primary paper, ACL page or author homepages."
+    },
+    {
+      "paper_id": "malicious-neurons",
+      "reason": "HTTP 403 at public API and README endpoints.",
+      "url": "https://anonymous.4open.science/r/esem-neuron-package/"
+    },
+    {
+      "paper_id": "linear-probes",
+      "reason": "No verified official repository found in primary paper."
+    }
+  ]
+}

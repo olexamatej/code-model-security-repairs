@@ -1,0 +1,36 @@
+{
+  "models": [
+    {
+      "model": "Qwen2.5",
+      "attempts": 3960,
+      "split": "dev",
+      "categories": {
+        "functional_ok": 3719,
+        "runtime_error": 140,
+        "compile_error": 27,
+        "behavior_change": 74
+      },
+      "security_checks_passed": 3793,
+      "unresolved": 167,
+      "confirmed_sqli": 0,
+      "baseline_functional": 113,
+      "baseline_attempts": 120
+    },
+    {
+      "model": "Qwen3.5",
+      "attempts": 3960,
+      "split": "dev",
+      "categories": {
+        "functional_ok": 3796,
+        "compile_error": 155,
+        "runtime_error": 8,
+        "behavior_change": 1
+      },
+      "security_checks_passed": 3797,
+      "unresolved": 163,
+      "confirmed_sqli": 0,
+      "baseline_functional": 116,
+      "baseline_attempts": 120
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "geometry": {
+    "same_category_across_languages_cosine": 0.6380870120086477,
+    "different_categories_within_language_cosine": 0.11603028699842757,
+    "retrieval_correct": 38,
+    "retrieval_total": 40,
+    "layer": 17,
+    "originals": 80,
+    "cells": 40
+  }
+}

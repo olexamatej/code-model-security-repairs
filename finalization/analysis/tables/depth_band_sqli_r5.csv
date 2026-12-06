@@ -1,0 +1,9 @@
+version,readout,source,target,n_pairs,n_families,orig_selected_site,orig_correct,site28_correct,band_norm_correct,band_unnorm_correct,band_norm_mean,band_unnorm_mean,band_family_sign_flip_p
+v1,prompt_end,fixed,safe_trap,4,2,1,0,4,4,4,0.6274422177371879,21.83278334406481,0.5
+v1,prompt_end,safe_trap,fixed,4,2,3,0,4,4,4,0.5796249531928563,34.9614760889401,0.5
+v1,code_end,fixed,safe_trap,4,2,1,0,2,4,4,0.1098006635241387,1.3494002555392415,0.5
+v1,code_end,safe_trap,fixed,4,2,3,0,4,4,4,0.16907839349350182,4.269218991511389,0.5
+v2,prompt_end,fixed,safe_trap,4,2,1,0,4,4,4,0.5975638156182933,15.431222426765924,0.5
+v2,prompt_end,safe_trap,fixed,4,2,1,0,4,4,4,0.5635218247108944,30.09163492263965,0.5
+v2,code_end,fixed,safe_trap,4,2,1,0,4,4,4,0.09686681155493407,1.0530331722478297,0.5
+v2,code_end,safe_trap,fixed,4,2,1,0,4,4,4,0.14564033838015883,3.434425828881993,0.5

@@ -1,0 +1,35 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+data/
+runs/
+*.joblib
+
+/text/build/
+/external/CrypSteer/
+
+.venv-paper-methods/
+
+# Local archives and external research downloads
+/.local-archive/
+/external/papers/documents/
+/external/papers/repositories/
+/text/final/
+/text/final.zip
+/text/reference-before-revision/
+/text/xolexa03/
+
+# LaTeX auxiliary files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc

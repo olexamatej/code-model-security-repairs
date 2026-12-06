@@ -1,0 +1,192 @@
+{
+  "name": "sco-control-v1",
+  "version": "1.0.0",
+  "seed": 42,
+  "instances_per_family": 4,
+  "families": 16,
+  "pairs": 64,
+  "original_samples": 128,
+  "total_samples": 512,
+  "split_policy": "Per CWE: four training, two validation, two test template families; all variants grouped",
+  "groups_per_split": {
+    "train": 8,
+    "validation": 4,
+    "test": 4
+  },
+  "counts": [
+    {
+      "split": "test",
+      "cwe": "CWE-416",
+      "transform": "comments",
+      "samples": 16
+    },
+    {
+      "split": "test",
+      "cwe": "CWE-416",
+      "transform": "format",
+      "samples": 16
+    },
+    {
+      "split": "test",
+      "cwe": "CWE-416",
+      "transform": "original",
+      "samples": 16
+    },
+    {
+      "split": "test",
+      "cwe": "CWE-416",
+      "transform": "rename",
+      "samples": 16
+    },
+    {
+      "split": "test",
+      "cwe": "CWE-787",
+      "transform": "comments",
+      "samples": 16
+    },
+    {
+      "split": "test",
+      "cwe": "CWE-787",
+      "transform": "format",
+      "samples": 16
+    },
+    {
+      "split": "test",
+      "cwe": "CWE-787",
+      "transform": "original",
+      "samples": 16
+    },
+    {
+      "split": "test",
+      "cwe": "CWE-787",
+      "transform": "rename",
+      "samples": 16
+    },
+    {
+      "split": "train",
+      "cwe": "CWE-416",
+      "transform": "comments",
+      "samples": 32
+    },
+    {
+      "split": "train",
+      "cwe": "CWE-416",
+      "transform": "format",
+      "samples": 32
+    },
+    {
+      "split": "train",
+      "cwe": "CWE-416",
+      "transform": "original",
+      "samples": 32
+    },
+    {
+      "split": "train",
+      "cwe": "CWE-416",
+      "transform": "rename",
+      "samples": 32
+    },
+    {
+      "split": "train",
+      "cwe": "CWE-787",
+      "transform": "comments",
+      "samples": 32
+    },
+    {
+      "split": "train",
+      "cwe": "CWE-787",
+      "transform": "format",
+      "samples": 32
+    },
+    {
+      "split": "train",
+      "cwe": "CWE-787",
+      "transform": "original",
+      "samples": 32
+    },
+    {
+      "split": "train",
+      "cwe": "CWE-787",
+      "transform": "rename",
+      "samples": 32
+    },
+    {
+      "split": "validation",
+      "cwe": "CWE-416",
+      "transform": "comments",
+      "samples": 16
+    },
+    {
+      "split": "validation",
+      "cwe": "CWE-416",
+      "transform": "format",
+      "samples": 16
+    },
+    {
+      "split": "validation",
+      "cwe": "CWE-416",
+      "transform": "original",
+      "samples": 16
+    },
+    {
+      "split": "validation",
+      "cwe": "CWE-416",
+      "transform": "rename",
+      "samples": 16
+    },
+    {
+      "split": "validation",
+      "cwe": "CWE-787",
+      "transform": "comments",
+      "samples": 16
+    },
+    {
+      "split": "validation",
+      "cwe": "CWE-787",
+      "transform": "format",
+      "samples": 16
+    },
+    {
+      "split": "validation",
+      "cwe": "CWE-787",
+      "transform": "original",
+      "samples": 16
+    },
+    {
+      "split": "validation",
+      "cwe": "CWE-787",
+      "transform": "rename",
+      "samples": 16
+    }
+  ],
+  "content_hash": "06490d05156877d4ba610b0abdef7c24ae6f4a3ad1c0a20953de111f73c7b011",
+  "files": {
+    "originals.jsonl": "313dbc9a5268ff207c538340c57f54efef6bf18accc3ee3b39841f14de477786",
+    "samples.jsonl": "399d8b5be25296fde1239ac838eb16bb812ba47a302962ec60b191dc70bf0f22",
+    "test.jsonl": "65932d52dc98896cd75de2c32b9344c30bf3e84c3c13c636a86096b6495d647d",
+    "train.jsonl": "2b37d649afe053a80d59f197f022c353a3adf0a6c8f5a0a5dc134cc631abf9c7",
+    "validation.jsonl": "fb48fd03429fdc59fd51e2c15072a45c7ec1389922d026d3cc71cd1e3c1d3416"
+  },
+  "validation": {
+    "passed": true,
+    "checked": 512,
+    "case_runs": 1312,
+    "environment": {
+      "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+      "flags": [
+        "-std=c11",
+        "-O0",
+        "-g",
+        "-fno-pie",
+        "-no-pie",
+        "-fno-omit-frame-pointer",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all"
+      ],
+      "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+      "machine": "x86_64",
+      "asan_options": "detect_leaks=1:halt_on_error=1",
+      "ubsan_options": "halt_on_error=1:print_stacktrace=1"
+    }
+  }
+}

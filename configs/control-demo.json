@@ -1,0 +1,7 @@
+{
+  "model": "tiny-random-qwen2",
+  "device": "cpu",
+  "dtype": "float32",
+  "max_tokens": 4096,
+  "seed": 42
+}

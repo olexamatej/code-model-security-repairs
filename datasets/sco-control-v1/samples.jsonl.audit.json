@@ -1,0 +1,11 @@
+{
+  "samples": 512,
+  "pairs": 64,
+  "groups": 16,
+  "splits": {
+    "train": 256,
+    "validation": 128,
+    "test": 128
+  },
+  "skipped": []
+}

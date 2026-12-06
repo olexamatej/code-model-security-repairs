@@ -1,0 +1,12 @@
+{
+  "samples": 128,
+  "pairs": 64,
+  "groups": 16,
+  "splits": {
+    "train": 64,
+    "validation": 32,
+    "test": 32
+  },
+  "dataset": "sco-control-v1",
+  "seed": 42
+}

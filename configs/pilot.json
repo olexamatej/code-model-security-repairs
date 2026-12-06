@@ -1,0 +1,12 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "revision": "main",
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "max_tokens": 2048,
+  "seed": 42,
+  "prompt": "standard",
+  "safe_answer": "0",
+  "vulnerable_answer": "1",
+  "local_files_only": false
+}
